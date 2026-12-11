@@ -2,6 +2,8 @@
 
 Use Node 24.15 or newer in the 24.x series and npm for the native build tools. `npm ci` installs the pinned dependencies. `npm start` downloads the pinned Electron runtime when necessary and opens the app.
 
+The archive builder uses `@electron/asar` 4.3.4 with the current file matcher on Node 24. Electron Builder also installs its Squirrel peer even though our Windows target is NSIS. That peer uses `temp` 0.9.4, whose cleanup calls expect a callback and a synchronous method. Only that package receives the local `scripts/temp-cleanup` adapter for deleting literal paths with Node's built-in APIs. It does not expand wildcards. The adapter is a private build dependency and is excluded from the app. Recheck both overrides when upgrading Electron Builder and remove the adapter when the peer no longer pulls in the legacy cleanup tool. Run `node --test test/packaging.test.cjs` to check exclusions and cleanup.
+
 Run `npm run check`, then set `ORCA_FIXTURE` to an unmodified vendor `web/flutter_web` directory and run `npm test`. Fixtures are not included in this repository. The verified Windows 2.3.6 portable archive is available from Snapmaker's official GitHub release; its SHA-256 is `3941f8021d2164b242c057d1c90ddb9f322385b3d0a4960d19bbbafe914b40d1`.
 
 `npm run package:win` builds the NSIS x64 installer; `npm run package:mac` builds the Apple silicon DMG. The configured output directory is `../../work/release-packages`; override Electron Builder's directories.output for another workspace. `npm run verify:package -- /path/to/app.asar` compares packaged source and version with the checkout.
@@ -59,3 +61,9 @@ The Flatpak uses Zypak and a fixed host helper because Flatpak reserves its own 
 0.3.5 validation: 52 automated tests passed with all three vendor generations enabled. Windows patching was user-confirmed; Ubuntu Debian and Flatpak apply/restore and Home/Device appearance passed. Final packaged runtime source matched. Public 0.3.4 and candidate 0.3.5 AppImages failed at sandbox startup on Ubuntu 26.04.1. The earlier 0.3.1 launcher automatically disabled its sandbox on that host; AppImage distribution is withdrawn rather than restoring that behavior.
 
 Nothing from Snapmaker's installed web bundle is shipped in these packages. Publication uses only the tested Windows, Debian, and Flatpak artifacts; no modified Orca application is distributed.
+
+## Orca 2.4.2 verification
+
+Run `python3 scripts/vendor242-fixture.py /tmp/snorca-242-windows` with a fresh destination. Set `ORCA_242_FIXTURE` to that directory along with the earlier fixture variables in the checks workflow. The official Windows portable and Linux x86_64 Flatpak releases contain the same 246 web files (web build 20261125160553). The 2.4.2 tests use a disposable installation copy, check that edited inputs are refused, preserve a stale profile, and compare the entire restored directory against the original. Keep vendor files outside the repository and packages.
+
+For a manual check, close Orca, apply the theme, open Home and Device, then close Orca and restore. Verify the original appearance and unchanged printer profiles. Offline tests do not validate live printer status or controls.

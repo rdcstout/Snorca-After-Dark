@@ -19,11 +19,12 @@ const settings = new SettingsStore(app.getPath('userData'));
 const diagnostics = new Diagnostics(app.getPath('userData'));
 const gate = new OperationGate();
 const linux = process.platform === 'linux' ? require('./linux.cjs') : null;
+const usesInstalledWeb = async bundle => ['20261023182959','20261125160553'].includes(String((await engine.version(bundle)).build_number));
 const currentTarget = async () => {
   if(linux)return path.join(settings.value.appPath,'web','flutter_web');
   if(process.platform==='win32' && settings.value.appPath) {
     const bundle=await engine.appBundle(settings.value.appPath);
-    if(String((await engine.version(bundle)).build_number)==='20261023182959')return bundle;
+    if(await usesInstalledWeb(bundle))return bundle;
   }
   return path.join(app.getPath('appData'),'Snapmaker_Orca','web','flutter_web');
 };
@@ -69,7 +70,7 @@ async function inspectState() {
   if (result.appPath) {
     try {
       const bundle = await engine.appBundle(result.appPath);
-      if(process.platform==='darwin' && String((await engine.version(bundle)).build_number)==='20261023182959')throw Error('Orca 2.4.1 is not supported on macOS by this patcher. Nothing changed.');
+      if(process.platform==='darwin' && await usesInstalledWeb(bundle))throw Error('Orca 2.4.1 and later are not supported on macOS by this patcher. Nothing changed.');
       result.directPatch=(await currentTarget())===bundle;
       Object.assign(result, await engine.inspect({bundle,target:await currentTarget(),store:settings.folder,theme}));
     } catch(error) { result.problem = error.message; }
@@ -109,7 +110,7 @@ async function perform(action) {
       if (!['apply','launch'].includes(action)) throw Error('Unknown action.');
       if (!settings.value.appPath) throw Error('Choose your Snapmaker Orca installation first.');
       const bundle = await engine.appBundle(settings.value.appPath);
-      if(process.platform==='darwin' && String((await engine.version(bundle)).build_number)==='20261023182959')throw Error('Orca 2.4.1 is not supported on macOS by this patcher. Nothing changed.');
+      if(process.platform==='darwin' && await usesInstalledWeb(bundle))throw Error('Orca 2.4.1 and later are not supported on macOS by this patcher. Nothing changed.');
       const result = await engine.apply({bundle,target:await currentTarget(),store:settings.folder,theme,check:checkRunning});
       if (action === 'launch') {
         try {await openOrca();} catch(error) {throw Error('The theme was applied, but Orca could not be launched. Open Orca normally. ' + error.message);}

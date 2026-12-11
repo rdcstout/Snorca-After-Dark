@@ -1,6 +1,6 @@
 {
   "name": "orca-dark-launcher",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "private": true,
   "description": "Reversible dark Home and Device pages for Snapmaker Orca",
   "author": "Roger Stout",
@@ -21,7 +21,8 @@
   },
   "devDependencies": {
     "electron": "44.9.1",
-    "electron-builder": "26.15.3"
+    "electron-builder": "26.15.3",
+    "rimraf": "file:./scripts/temp-cleanup"
   },
   "build": {
     "appId": "therapy.extrusion.orca-dark-launcher",
@@ -43,6 +44,7 @@
       "linux.cjs",
       "web240.cjs",
       "web241.cjs",
+      "web242.cjs",
       "linux-host.cjs",
       "linux-helper.cjs"
     ],
@@ -120,6 +122,10 @@
     "minimatch@^10": "11.0.12",
     "@electron/rebuild": {
       "node-gyp": "13.2.0"
+    },
+    "@electron/asar": "4.3.4",
+    "temp@0.9.4": {
+      "rimraf": "$rimraf"
     }
   }
 }
