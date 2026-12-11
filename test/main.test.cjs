@@ -41,9 +41,9 @@ test('Linux IPC detects initialized profile, applies and restores without a laun
  await a.invoke('action','restore');assert.equal((await a.invoke('state')).patched,false);
 });
 
-const fixture241=process.env.ORCA_241_FIXTURE;
-test('Windows 2.4.1 IPC patches installed resources and preserves stale profile files',{skip:!fixture241},async t=>{
- const a=await setup(t,{fixture:fixture241});
+for(const [version,fixture] of [['2.4.1',process.env.ORCA_241_FIXTURE],['2.4.2',process.env.ORCA_242_FIXTURE]])
+test(`Windows ${version} IPC patches installed resources and preserves stale profile files`,{skip:!fixture},async t=>{
+ const a=await setup(t,{fixture});
  const profile=path.join(a.root,'data','Snapmaker_Orca','web','flutter_web');
  await fs.mkdir(profile,{recursive:true});await fs.writeFile(path.join(profile,'sentinel'),'keep old override');
  const before=await E.treeDigest(a.bundle);

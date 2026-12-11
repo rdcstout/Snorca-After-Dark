@@ -27,7 +27,9 @@ Version **0.3.5** supports Windows and Linux. The Windows installer is unsigned.
 
 Windows and Linux support verified resources from Orca **2.3.6**, **2.4.0**, and **2.4.1**. Windows 2.4.1 patching and Ubuntu 2.4.1 apply/restore are confirmed. Ubuntu testing used a user-installed Orca Flatpak. Other Linux distributions and system-wide Orca Flatpak installations are not validated.
 
-For 2.4.1, After Dark patches the installed web resources; older versions use the user web directory. Printer settings and the slicer executable are outside the patch target. Unknown or independently modified web builds are refused.
+The 0.3.6 source adds **Orca 2.4.2** support for Windows and Linux Flatpak. Use version 0.3.6 or newer for those files. The 0.3.5 downloads do not support them.
+
+For 2.4.1 and 2.4.2, After Dark patches the installed web resources; older versions use the user web directory. Printer settings and the slicer executable are outside the patch target. Unknown or independently modified web builds are refused.
 
 The app menu includes **Check for Updates** and optional quiet weekly checks. Downloads and installation stay under your control.
 

@@ -42,6 +42,11 @@ module.exports.patch=function(original,theme,hash){
  // Raise foreground contrast within the supplied dark color scheme only.
  const darkScheme='B.am2=new A.rS(B.acc,B.o3,B.uo,B.o8,B.Cm,B.CJ,B.Cy,B.o3,B.uo,B.Cm,B.o3,B.fq,B.Cr,B.ur,B.acq,B.u,B.o3,B.o8,B.CV,B.act,B.acP,B.acb,B.dQ,B.Cg,B.Cj,B.uo,B.Cj,B.Cy,B.CW,B.du,B.C4)';
  once(darkScheme,darkScheme.replaceAll('B.o3',`(window.__orcaDarkActive?${color(239,239,240)}:B.o3)`).replaceAll('B.o8',`(window.__orcaDarkActive?${color(190,190,198)}:B.o8)`).replaceAll('B.CV',`(window.__orcaDarkActive?${color(174,174,184)}:B.CV)`));
+ return finish(original,theme,hash,main);
+};
+// The installed web builds share the same bootstrap, HTML and icon resources.
+module.exports.finish=finish;
+function finish(original,theme,hash,main){
  const stamp=hash(theme+main).slice(0,12),out={};
  let html=original['index.html'].toString();
  if(html.split('</head>').length!==2)throw Error('HTML hook changed. Nothing changed.');
