@@ -1,6 +1,6 @@
 # Linux
 
-Snorca After Dark 0.3.5 is available as Flatpak and Debian packages for x86-64. Ubuntu apply/restore and Home/Device appearance were tested with user-installed Snapmaker Orca Flatpak 2.4.1. Other distributions and system-wide Orca installations are not validated.
+Snorca After Dark 0.3.6 is available as Flatpak and Debian packages for x86-64. Ubuntu apply/restore and Home/Device appearance were tested with user-installed Snapmaker Orca Flatpak 2.4.2. Other distributions and system-wide Orca installations are not validated.
 
 ## Install
 
@@ -16,13 +16,13 @@ The Flatpak uses a bundled helper through `org.freedesktop.Flatpak` to access Or
 ## Apply and restore
 
 1. Close Orca before applying or restoring.
-2. Open Snorca After Dark. Orca 2.4.1’s current user Flatpak deployment is detected automatically. If more than one installation is found, select the one you use.
+2. Open Snorca After Dark. The app automatically detects a user-installed Orca 2.4.1 or 2.4.2 Flatpak. If more than one installation is found, select the one you use.
 3. Click **Apply theme**, then open Orca normally.
 4. To undo the theme, close Orca and click **Restore original**.
 
 Older Orca 2.3.6/2.4.0 builds use their configuration folder containing `web/flutter_web`: normally `~/.config/Snapmaker_Orca` or `~/.var/app/io.github.Snapmaker.Snapmaker_Orca/config/Snapmaker_Orca`. Open Orca once and close it to initialize those files.
 
-For 2.4.1, the patch replaces the installed web directory with a patched copy and preserves verified restore backups. It does not edit printer settings. Updating Orca may replace the theme; reopen After Dark after the update. Only verified vendor files are accepted.
+For 2.4.1 and 2.4.2, the patch replaces the installed web directory with a patched copy and preserves verified restore backups. It does not edit printer settings. Updating Orca may replace the theme; reopen After Dark after the update. Only verified vendor files are accepted.
 
 Use one copy of After Dark at a time. Do not run it as root or disable its sandbox.
 

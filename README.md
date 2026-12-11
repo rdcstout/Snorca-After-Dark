@@ -11,7 +11,7 @@ Dark Home and Device pages for **Snapmaker Orca**, matched to its native gray pa
 - **[Linux Debian/Ubuntu installer](https://github.com/rdcstout/Snorca-After-Dark/releases/latest/download/Snorca-After-Dark-Linux-x64.deb)**
 - **[Legacy Mac Apple silicon release 0.3.4](https://github.com/rdcstout/Snorca-After-Dark/releases/download/v0.3.4/Snorca-After-Dark-macOS-arm64.dmg)** — Orca 2.3.6 and 2.4.0 only.
 
-Version **0.3.5** supports Windows and Linux. The Windows installer is unsigned. [Installation and removal](docs/USAGE.md) · [Linux setup](docs/LINUX.md).
+Version **0.3.6** supports Windows and Linux. The Windows installer is unsigned. [Installation and removal](docs/USAGE.md) · [Linux setup](docs/LINUX.md).
 
 **macOS support ends with Snapmaker Orca 2.4.1.** Earlier supported Orca versions can keep using the legacy Mac release. [Why macOS support is ending](docs/SUPPORT-UPDATE.md).
 
@@ -25,9 +25,9 @@ Version **0.3.5** supports Windows and Linux. The Windows installer is unsigned.
 
 ## Compatibility
 
-Windows and Linux support verified resources from Orca **2.3.6**, **2.4.0**, and **2.4.1**. Windows 2.4.1 patching and Ubuntu 2.4.1 apply/restore are confirmed. Ubuntu testing used a user-installed Orca Flatpak. Other Linux distributions and system-wide Orca Flatpak installations are not validated.
+Windows and Linux support verified web files from Orca **2.3.6**, **2.4.0**, **2.4.1** and **2.4.2**. Orca 2.4.2 requires Snorca After Dark **0.3.6** or later.
 
-The 0.3.6 source adds **Orca 2.4.2** support for Windows and Linux Flatpak. Use version 0.3.6 or newer for those files. The 0.3.5 downloads do not support them.
+We verified the dark Home and disconnected Device pages and restored the original files on Windows and Ubuntu with Orca 2.4.2. Ubuntu testing used a user-installed Orca Flatpak. Other Linux distributions and system-wide Orca Flatpak installations are unverified.
 
 For 2.4.1 and 2.4.2, After Dark patches the installed web resources; older versions use the user web directory. Printer settings and the slicer executable are outside the patch target. Unknown or independently modified web builds are refused.
 
