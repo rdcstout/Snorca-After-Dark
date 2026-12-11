@@ -1,6 +1,6 @@
 # Development
 
-Use Node 24 and npm. `npm ci` installs the pinned dependencies. `npm start` downloads the pinned Electron runtime when necessary and opens the app.
+Use Node 24.15 or newer in the 24.x series and npm for the native build tools. `npm ci` installs the pinned dependencies. `npm start` downloads the pinned Electron runtime when necessary and opens the app.
 
 Run `npm run check`, then set `ORCA_FIXTURE` to an unmodified vendor `web/flutter_web` directory and run `npm test`. Fixtures are not included in this repository. The verified Windows 2.3.6 portable archive is available from Snapmaker's official GitHub release; its SHA-256 is `3941f8021d2164b242c057d1c90ddb9f322385b3d0a4960d19bbbafe914b40d1`.
 

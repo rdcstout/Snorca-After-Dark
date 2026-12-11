@@ -111,5 +111,15 @@
   "bugs": {
     "url": "https://github.com/rdcstout/Snorca-After-Dark/issues"
   },
-  "desktopName": "snorca-after-dark.desktop"
+  "desktopName": "snorca-after-dark.desktop",
+  "overrides": {
+    "app-builder-lib": {
+      "tar": "8.1.7"
+    },
+    "minimatch@^9": "11.0.12",
+    "minimatch@^10": "11.0.12",
+    "@electron/rebuild": {
+      "node-gyp": "13.2.0"
+    }
+  }
 }
