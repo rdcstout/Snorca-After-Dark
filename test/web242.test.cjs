@@ -3,9 +3,13 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs/promises'),path=require('node:path'),os=require('node:os'),vm=require('node:vm');
 const E=require('../engine.cjs'),V=require('../web242.cjs');
-const source=process.env.ORCA_242_FIXTURE;
+for(const [orca,source,prior,version,mode,buttonName] of [
+ ['2.4.2',process.env.ORCA_242_FIXTURE,process.env.ORCA_241_FIXTURE,'1.10.5','B.bwl:B.bwk','c_t'],
+ ['2.4.3',process.env.ORCA_243_FIXTURE,process.env.ORCA_242_FIXTURE,'1.10.7','B.bwn:B.bwm','c_u']
+]){
+const known=V.builds.find(b=>b.orca===orca).KNOWN;
 
-test('Orca 2.4.2 installed web files round trip and refuse edited input',{skip:!source},async t=>{
+test('Orca '+orca+' installed web files round trip and refuse edited input',{skip:!source},async t=>{
  const root=await fs.mkdtemp(path.join(os.tmpdir(),'snorca242-'));
  t.after(()=>fs.rm(root,{recursive:true,force:true}));
  const bundle=path.join(root,'resources','web','flutter_web');
@@ -15,7 +19,7 @@ test('Orca 2.4.2 installed web files round trip and refuse edited input',{skip:!
  for(const f of V.FILES)originals[f]=await fs.readFile(path.join(bundle,f));
  for(const f of V.FILES)assert.throws(()=>E.patch({...originals,[f]:Buffer.concat([originals[f],Buffer.from('edited')])},args.theme),/not supported/);
  const before=await E.treeDigest(bundle);
- assert.equal((await E.inspect(args)).version,'1.10.5');
+ assert.equal((await E.inspect(args)).version,version);
  await assert.rejects(E.apply({...args,check:async()=>true}),/Quit Snapmaker Orca/);
  assert.equal(await E.treeDigest(bundle),before);
  await E.apply(args);
@@ -29,11 +33,11 @@ test('Orca 2.4.2 installed web files round trip and refuse edited input',{skip:!
  assert.ok((await read('flutter_bootstrap.js')).includes('main.dart.js?orcaDark='+stamp));
  const main=await read(V.main);
  new vm.Script(main);
- assert.match(main,/window.__orcaDarkActive\?B.bwl:B.bwk/);
+ assert.ok(main.includes('window.__orcaDarkActive?'+mode));
  const home=main.match(/aZx\(a\)\{var s,r=this.c[\s\S]*?\},/)[0].slice(0,-1);
  for(const dark of [false,true])for(const disabled of [false,true]){
   const base={vendor:true};
-  const api={p:()=>({ax:{c:base}}),bwe:function(owner){this.owner=owner;},G:function(...channels){this.channels=channels;},c_t:(...args)=>args,b3:()=>null,c:x=>x,aq:x=>x};
+  const api={p:()=>({ax:{c:base}}),bwe:function(owner){this.owner=owner;},G:function(...channels){this.channels=channels;},[buttonName]:(...args)=>args,b3:()=>null,c:x=>x,aq:x=>x};
   const build=vm.runInNewContext('({'+home+'}).aZx',{A:api,B:{ao6:'home'},t:{},window:{__orcaDarkActive:dark}});
   const owner={c:{},aO8:()=>null},button=build.call(owner,disabled)[0];
   assert.equal(button[3],'home');
@@ -48,8 +52,8 @@ test('Orca 2.4.2 installed web files round trip and refuse edited input',{skip:!
  assert.equal(await E.treeDigest(bundle),before);
 });
 
-const prior=process.env.ORCA_241_FIXTURE;
-test('Orca 2.4.2 upgrade ignores only a stale 2.4.1 marker on pristine files',{skip:!source||!prior},async t=>{
+
+test('Orca '+orca+' upgrade ignores a prior marker only on pristine files',{skip:!source||!prior},async t=>{
  const root=await fs.mkdtemp(path.join(os.tmpdir(),'snorca-upgrade-'));
  t.after(()=>fs.rm(root,{recursive:true,force:true}));
  const bundle=path.join(root,'web'),store=path.join(root,'store');
@@ -60,6 +64,11 @@ test('Orca 2.4.2 upgrade ignores only a stale 2.4.1 marker on pristine files',{s
    await fs.copyFile(path.join(dir,f),path.join(bundle,f));
   }
  }
+ await install(source);
+ await fs.copyFile(path.join(prior,V.main),path.join(bundle,V.main));
+ const mixed=await E.treeDigest(bundle);
+ await assert.rejects(E.apply(args),/not supported/);
+ assert.equal(await E.treeDigest(bundle),mixed);
  await install(prior);
  await E.apply(args);
  await install(source);
@@ -70,7 +79,7 @@ test('Orca 2.4.2 upgrade ignores only a stale 2.4.1 marker on pristine files',{s
  await assert.rejects(E.apply(args),/changed after applying/);
  assert.equal(await E.treeDigest(bundle),edited);
  await install(source);
- assert.equal((await E.inspect(args)).current,false);
+ assert.equal((await E.inspect(args)).patched,false);
  await E.apply(args);
  const marker=JSON.parse(await fs.readFile(path.join(bundle,'.orca-dark-launcher.json')));
  const backup=path.join(store,'backups',marker.backup,V.main);
@@ -81,5 +90,6 @@ test('Orca 2.4.2 upgrade ignores only a stale 2.4.1 marker on pristine files',{s
  await fs.copyFile(path.join(source,V.main),backup);
  await E.restore(args);
  assert.equal(await fs.readFile(legacy,'utf8'),'leftover');
- for(const f of [...V.FILES,'version.json'])assert.equal(E.hash(await fs.readFile(path.join(bundle,f))),V.KNOWN[f]||E.hash(await fs.readFile(path.join(source,f))));
+ for(const f of [...V.FILES,'version.json'])assert.equal(E.hash(await fs.readFile(path.join(bundle,f))),known[f]||E.hash(await fs.readFile(path.join(source,f))));
 });
+}

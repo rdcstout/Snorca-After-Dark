@@ -18,9 +18,11 @@ jobs:
       - run: python3 scripts/vendor240-fixture.py windows
       - run: python3 scripts/vendor241-fixture.py
       - run: python3 scripts/vendor242-fixture.py /tmp/snorca-242-windows
+      - run: python3 scripts/vendor242-fixture.py /tmp/snorca-243-windows 2.4.3
       - run: npm test
         env:
           ORCA_242_FIXTURE: /tmp/snorca-242-windows
+          ORCA_243_FIXTURE: /tmp/snorca-243-windows
           ORCA_241_FIXTURE: /tmp/snorca-241-windows
           ORCA_FIXTURE: /tmp/snorca-vendor-fixture
           ORCA_240_FIXTURE: /tmp/snorca-240-windows
@@ -38,8 +40,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: python scripts/vendor242-fixture.py "${{ runner.temp }}/snorca-242-windows"
-      - run: node --test --test-name-pattern "2\.4\.2" test/main.test.cjs test/web242.test.cjs
+      - run: python scripts/vendor242-fixture.py "${{ runner.temp }}/snorca-243-windows" 2.4.3
+      - run: node --test --test-name-pattern "2\.4\.[23]" test/main.test.cjs test/web242.test.cjs
         env:
           ORCA_242_FIXTURE: ${{ runner.temp }}/snorca-242-windows
+          ORCA_243_FIXTURE: ${{ runner.temp }}/snorca-243-windows
       - run: npm run package:win -- --publish never --config.directories.output=dist
       - run: npm run verify:package -- dist/win-unpacked/resources/app.asar

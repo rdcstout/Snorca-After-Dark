@@ -25,7 +25,7 @@ const WINDOWS_KNOWN = {
  'assets/assets/svgs/device/pause.svg':'c5401c0f93f86ee0976b92a14e74bd2897b3478bd138b6af761e6d56e89e7402',
  'assets/assets/svgs/device/keyboardArrowDropDown.svg':'399efeb691563706d53d2edf14b5b6348255ac63814814d789781961b47ee5a9'
 };
-const isKnown = (file, bytes) => [KNOWN[file], WINDOWS_KNOWN[file], V240.KNOWN[file], V240.WINDOWS_KNOWN[file], V241.KNOWN[file], V242.KNOWN[file]].includes(hash(bytes));
+const isKnown = (file, bytes) => [KNOWN[file], WINDOWS_KNOWN[file], V240.KNOWN[file], V240.WINDOWS_KNOWN[file], V241.KNOWN[file], ...V242.builds.map(b=>b.KNOWN[file])].includes(hash(bytes));
 const MARKER = '.orca-dark-launcher.json';
 const OLD = 'case 0:q.a=q.b=!1\nA.GP("[ThemeVM] toggleTheme, isDark: false, isSystemTheme: false")';
 const NEW = 'case 0:q.a=!1;q.b=(["0","2"].includes(new URLSearchParams(window.location.search).get("path")))\nA.GP("[ThemeVM] Orca Dark Launcher")';
@@ -37,15 +37,18 @@ async function version(dir) {
  if(!/^\d+$/.test(String(v.build_number)) || typeof v.version!=='string') throw Error('Unrecognized Orca web version. Nothing changed.');
  return v;
 }
+const modernBuild=v=>V242.builds.find(b=>b.build===String(v.build_number));
+const usesInstalledWeb=v=>String(v.build_number)==='20261023182959'||!!modernBuild(v);
 async function fileList(dir) {
  if(!await exists(path.join(dir,V240.main)))return FILES;
  // A portable overlay can leave the 2.4.0 hashed entry beside the new bundle.
- return String((await version(dir)).build_number)==='20261125160553'?FILES:V240.FILES;
+ return modernBuild(await version(dir))?FILES:V240.FILES;
 }
 async function readFiles(dir) {await safeDir(dir);const out={}; for(const f of await fileList(dir)) {const p=path.join(dir,f);const s=await fs.lstat(p);if(!s.isFile()||s.isSymbolicLink())throw Error('Unexpected web file: '+f);out[f]=await fs.readFile(p);} return out;}
 function patch(original, theme) {
- if(original[V242.main]&&hash(original[V242.main])===V242.KNOWN[V242.main])return V242.patch(original,theme,hash);
- if(original[V241.main]&&hash(original[V241.main])===V241.KNOWN[V241.main])return V241.patch(original,theme,hash);
+ const digest=original[V242.main]&&hash(original[V242.main]);
+ if(V242.builds.some(b=>b.KNOWN[V242.main]===digest))return V242.patch(original,theme,hash);
+ if(digest===V241.KNOWN[V241.main])return V241.patch(original,theme,hash);
  if(original[V240.main])return V240.patch(original,theme,hash);
  for(const f of FILES) if(!isKnown(f,original[f])) throw Error('This Orca web build is not supported yet (or its files were edited). Nothing changed.');
  let main=original['main.dart.js'].toString().replace(/\r\n/g,'\n');
@@ -185,24 +188,30 @@ async function backup(dir,store,files,v) {
 }
 async function originals(source,store) {
  const files=await readFiles(source);
- if(!await exists(path.join(source,MARKER)))return files;
+ if(!await exists(path.join(source,MARKER))){
+  const v=await version(source),spec=modernBuild(v);
+  if(spec && (v.version!==spec.version||hash(files[V242.main])!==spec.KNOWN[V242.main]))
+   throw Error('This Orca web build is not supported yet (or its files were edited). Nothing changed.');
+  return files;
+ }
  const m=await json(path.join(source,MARKER));
  if(!/^[a-f0-9]{64}$/.test(m.backup))throw Error('Invalid restore record. Nothing changed.');
  const actualVersion=await version(source);
  // An in-place vendor upgrade can replace every resource but leave our old marker.
  // Only trust an exact, untouched new bundle, never mixed or edited resources.
- const is242=String(actualVersion.build_number)==='20261125160553';
- if(is242 && actualVersion.version==='1.10.5' && m.schema===1 &&
-    String(m.version?.build_number)==='20261023182959' &&
-    V242.FILES.every(f=>files[f]&&hash(files[f])===V242.KNOWN[f]))return files;
+ const spec=modernBuild(actualVersion);
+ const prior=String(m.version?.build_number);
+ if(spec && actualVersion.version===spec.version && m.schema===1 &&
+    usesInstalledWeb(m.version||{}) && prior<spec.build &&
+    V242.FILES.every(f=>files[f]&&hash(files[f])===spec.KNOWN[f]))return files;
  for(const f of Object.keys(files)) if(m.patched?.[f]?hash(files[f])!==m.patched[f]:!isKnown(f,files[f]))throw Error('Orca web files changed after applying the theme. Nothing changed; inspect before restoring.');
  if(JSON.stringify(actualVersion)!==JSON.stringify(m.version))throw Error('Orca web version changed after applying the theme. Nothing changed.');
  const original={};
  for(const f of Object.keys(files)){const saved=path.join(store,'backups',m.backup,f);if(await exists(saved))original[f]=await fs.readFile(saved);else if(!m.patched?.[f]&&isKnown(f,files[f]))original[f]=files[f];else throw Error('Restore backup is incomplete. Nothing changed.');}
  for(const f of Object.keys(files))if(!isKnown(f,original[f]))throw Error('Restore backup failed verification. Nothing changed.');
- if(is242 && (backupId(original,actualVersion)!==m.backup ||
-    !V242.FILES.every(f=>original[f]&&hash(original[f])===V242.KNOWN[f])))
-  throw Error('Restore backup does not match Orca 2.4.2. Nothing changed.');
+ if(spec && (backupId(original,actualVersion)!==m.backup ||
+    !V242.FILES.every(f=>original[f]&&hash(original[f])===spec.KNOWN[f])))
+  throw Error('Restore backup does not match Orca '+spec.orca+'. Nothing changed.');
  return original;
 }
 async function inspect({bundle,target,store,theme}) {
@@ -211,7 +220,8 @@ async function inspect({bundle,target,store,theme}) {
  const selected=source===bundle?bv:tv;
  const original=await originals(source,store);
  const expected=patch(original,theme);
- const installed=source===target&&await exists(path.join(target,MARKER));
+ const installed=source===target&&await exists(path.join(target,MARKER))&&
+  String((await json(path.join(target,MARKER))).version?.build_number)===String(selected.build_number);
  const current=installed?await readFiles(target):null;
  return {version:selected.version,build:selected.build_number,compatible:true,patched:!!installed,current:!!current&&Object.keys(expected).every(f=>hash(current[f])===hash(expected[f]))};
 }
@@ -241,4 +251,4 @@ async function restore({target,store,check=isRunning}) {
  const result=await transaction(target,target,store,async stage=>{for(const f of Object.keys(original))await fs.writeFile(path.join(stage,f),original[f]);await fs.unlink(path.join(stage,MARKER));},check,expectedSource);
  return {message:'Original web files restored. Open Orca normally.'+(result.cleanupPending?' Cleanup will finish on the next run.':'')};
 }
-module.exports={recover,inspect,WINDOWS_KNOWN,isKnown,treeDigest,transaction,executableInFolder,matchesWindowsProcess,apply,restore,appBundle,isRunning,version,exists,patch,hash,KNOWN,FILES,MARKER};
+module.exports={usesInstalledWeb,recover,inspect,WINDOWS_KNOWN,isKnown,treeDigest,transaction,executableInFolder,matchesWindowsProcess,apply,restore,appBundle,isRunning,version,exists,patch,hash,KNOWN,FILES,MARKER};

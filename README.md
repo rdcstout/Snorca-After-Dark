@@ -27,6 +27,8 @@ Version **0.3.6** supports Windows and Linux. The Windows installer is unsigned.
 
 Windows and Linux support verified web files from Orca **2.3.6**, **2.4.0**, **2.4.1** and **2.4.2**. Orca 2.4.2 requires Snorca After Dark **0.3.6** or later.
 
+The development branch adds Orca **2.4.3** compatibility. The published 0.3.6 installers do not include it.
+
 We verified the dark Home and disconnected Device pages and restored the original files on Windows and Ubuntu with Orca 2.4.2. Ubuntu testing used a user-installed Orca Flatpak. Other Linux distributions and system-wide Orca Flatpak installations are unverified.
 
 For 2.4.1 and 2.4.2, After Dark patches the installed web resources; older versions use the user web directory. Printer settings and the slicer executable are outside the patch target. Unknown or independently modified web builds are refused.

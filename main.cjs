@@ -19,7 +19,7 @@ const settings = new SettingsStore(app.getPath('userData'));
 const diagnostics = new Diagnostics(app.getPath('userData'));
 const gate = new OperationGate();
 const linux = process.platform === 'linux' ? require('./linux.cjs') : null;
-const usesInstalledWeb = async bundle => ['20261023182959','20261125160553'].includes(String((await engine.version(bundle)).build_number));
+const usesInstalledWeb = async bundle => engine.usesInstalledWeb(await engine.version(bundle));
 const currentTarget = async () => {
   if(linux)return path.join(settings.value.appPath,'web','flutter_web');
   if(process.platform==='win32' && settings.value.appPath) {
