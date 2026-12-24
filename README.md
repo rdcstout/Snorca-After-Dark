@@ -11,7 +11,7 @@ Dark Home and Device pages for **Snapmaker Orca**, matched to its native gray pa
 - **[Linux Debian/Ubuntu installer](https://github.com/rdcstout/Snorca-After-Dark/releases/latest/download/Snorca-After-Dark-Linux-x64.deb)**
 - **[Legacy Mac Apple silicon release 0.3.4](https://github.com/rdcstout/Snorca-After-Dark/releases/download/v0.3.4/Snorca-After-Dark-macOS-arm64.dmg)** — Orca 2.3.6 and 2.4.0 only.
 
-Version **0.3.6** supports Windows and Linux. The Windows installer is unsigned. [Installation and removal](docs/USAGE.md) · [Linux setup](docs/LINUX.md).
+Version **0.3.7** supports Windows and Linux. The Windows installer is unsigned. [Installation and removal](docs/USAGE.md) · [Linux setup](docs/LINUX.md).
 
 **macOS support ends with Snapmaker Orca 2.4.1.** Earlier supported Orca versions can keep using the legacy Mac release. [Why macOS support is ending](docs/SUPPORT-UPDATE.md).
 
@@ -25,13 +25,13 @@ Version **0.3.6** supports Windows and Linux. The Windows installer is unsigned.
 
 ## Compatibility
 
-Windows and Linux support verified web files from Orca **2.3.6**, **2.4.0**, **2.4.1** and **2.4.2**. Orca 2.4.2 requires Snorca After Dark **0.3.6** or later.
+Windows and Linux support verified web files from Orca **2.3.6**, **2.4.0**, **2.4.1**, **2.4.2** and **2.4.3**. Orca 2.4.2 requires Snorca After Dark **0.3.6** or later.
 
-The development branch adds Orca **2.4.3** compatibility. The published 0.3.6 installers do not include it.
+Orca **2.4.3** requires After Dark **0.3.7** or later. Automated tests verified patching and restoration with the official web files. The 2.4.3 interface and live printer controls have not been visually tested.
 
 We verified the dark Home and disconnected Device pages and restored the original files on Windows and Ubuntu with Orca 2.4.2. Ubuntu testing used a user-installed Orca Flatpak. Other Linux distributions and system-wide Orca Flatpak installations are unverified.
 
-For 2.4.1 and 2.4.2, After Dark patches the installed web resources; older versions use the user web directory. Printer settings and the slicer executable are outside the patch target. Unknown or independently modified web builds are refused.
+For 2.4.1 through 2.4.3, After Dark patches the installed web resources; older versions use the user web directory. Printer settings and the slicer executable are outside the patch target. Unknown or independently modified web builds are refused.
 
 The app menu includes **Check for Updates** and optional quiet weekly checks. Downloads and installation stay under your control.
 
