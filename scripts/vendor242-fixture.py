@@ -1,4 +1,4 @@
-"""Fetch the official Windows 2.4.2 web fixture for local and CI tests only."""
+"""Fetch the official Windows 2.4.2 or 2.4.3 web fixture for local and CI tests only."""
 import hashlib
 import io
 import pathlib
@@ -6,11 +6,16 @@ import sys
 import urllib.request
 import zipfile
 
-name = 'Snapmaker_Orca_Windows_V2.4.2_portable.zip'
-url = 'https://github.com/Snapmaker/OrcaSlicer/releases/download/v2.4.2/' + name
+version = sys.argv[2] if len(sys.argv) > 2 else '2.4.2'
+expected = {
+    '2.4.2': 'a688de4c12daa38c53f3d9715853c5a4cf9b686db93a984fc877855f895cfe25',
+    '2.4.3': 'c1de9bb5d0c1f97304a0f148592efb5419814b59f9ec1bc952763881c9ef58f3',
+}[version]
+name = f'Snapmaker_Orca_Windows_V{version}_portable.zip'
+url = f'https://github.com/Snapmaker/OrcaSlicer/releases/download/v{version}/' + name
 with urllib.request.urlopen(url, timeout=180) as response:
     data = response.read()
-if hashlib.sha256(data).hexdigest() != 'a688de4c12daa38c53f3d9715853c5a4cf9b686db93a984fc877855f895cfe25':
+if hashlib.sha256(data).hexdigest() != expected:
     raise SystemExit('Vendor archive changed')
 dest = pathlib.Path(sys.argv[1])
 dest.mkdir(parents=True, exist_ok=False)

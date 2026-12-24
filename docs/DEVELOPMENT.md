@@ -67,3 +67,7 @@ Nothing from Snapmaker's installed web bundle is shipped in these packages. Publ
 Run `python3 scripts/vendor242-fixture.py /tmp/snorca-242-windows` with a fresh destination. Set `ORCA_242_FIXTURE` to that directory along with the earlier fixture variables in the checks workflow. The official Windows portable and Linux x86_64 Flatpak releases contain the same 246 web files (web build 20261125160553). The 2.4.2 tests use a disposable installation copy, check that edited inputs are refused, preserve a stale profile, and compare the entire restored directory against the original. Keep vendor files outside the repository and packages.
 
 For a manual check, close Orca, apply the theme, open Home and Device, then close Orca and restore. Verify the original appearance and unchanged printer profiles. Offline tests do not validate live printer status or controls.
+
+## Orca 2.4.3 verification
+
+Run `python3 scripts/vendor242-fixture.py /tmp/snorca-243-windows 2.4.3` with a fresh destination and set `ORCA_243_FIXTURE` to that directory. Keep the 2.4.2 fixture enabled to test an in-place upgrade over a patched installation. The Windows portable archive and Linux x86_64 Flatpak contain identical web resources (246 files, web 1.10.7, build 20261207183104). Verify Home and Device visually on both platforms before releasing.

@@ -103,7 +103,7 @@
     "node": ">=24 <25"
   },
   "dependencies": {
-    "semver": "7.8.5"
+    "semver": "7.8.6"
   },
   "homepage": "https://github.com/rdcstout/Snorca-After-Dark",
   "repository": {
